@@ -47,12 +47,11 @@ def find_center_edge_cycles(faces, centers):
 
     return cycles
 
-TOP_SWAP_CW = "l2ul2'uul2ul2'"
-TOP_SWAP_CCW = TOP_SWAP_CW.replace("u", "u'")
-
 # Precondition: all edge identifiers should arrive sorted
 def center_edge_three_cycle_to_seq(cycle, n):
     D = math.floor(n/2)
+    TOP_SWAP_CW = f"l{D}ul{D}'uul{D}ul{D}'"
+    TOP_SWAP_CCW = TOP_SWAP_CW.replace("u", "u'")
     conj = ""; comm = TOP_SWAP_CW; aconj = ""
 
     # Determine the face with the most members.
@@ -64,14 +63,14 @@ def center_edge_three_cycle_to_seq(cycle, n):
         for r in cycle:
             if f in r: shared += 1
         if shared > max_shared:
-            max_shared = 2
+            max_shared = shared
             max_face = f
 
     # Move max_face upright
     match max_face:
         case 0:
-            conj = conj + "fa"
-            aconj = "fa'" + aconj
+            conj = conj + "fada"
+            aconj = "da'fa'" + aconj
         case 1: 
             conj = conj + "ra"
             aconj = "ra'" + aconj
@@ -79,11 +78,11 @@ def center_edge_three_cycle_to_seq(cycle, n):
             conj = conj + "fafa"
             aconj = "fa'fa'" + aconj
         case 3:
-            conj = conj + "ba"
-            aconj = "ba'" + aconj
-        case 4: # Alignment relative to the top differs from other faces!
-            conj = conj + "lauu"
-            aconj = "u'u'la'" + aconj
+            conj = conj + "baua"
+            aconj = "ua'ba'" + aconj
+        case 4:
+            conj = conj + "lauaua"
+            aconj = "ua'ua'la'" + aconj
 
     if max_shared == 3:
         filled = [0, 0, 0, 0] # top, right, bottom, left
@@ -95,18 +94,23 @@ def center_edge_three_cycle_to_seq(cycle, n):
         unfilled = filled.index(0)
         match unfilled:
             case 0: # top
-                conj = conj + "uu"
-                aconj = "u'u'" + aconj
+                if pos in [[1, 3, 2], [3, 2, 1], [2, 1, 3]]:
+                    comm = TOP_SWAP_CCW
             case 1: # right
                 conj = conj + "u'"
                 aconj = "u" + aconj
+                if pos in [[0, 3, 2], [3, 2, 0], [2, 0, 3]]:
+                    comm = TOP_SWAP_CCW
             case 2: # bottom
-                pass
+                conj = conj + "uu"
+                aconj = "u'u'" + aconj
+                if pos in [[1, 0, 3], [3, 1, 0], [0, 3, 1]]:
+                    comm = TOP_SWAP_CCW
             case 3: # left
                 conj = conj + "u"
                 aconj = "u'" + aconj
-        if pos[1]-pos[0] != 1 and pos[2]-pos[1] != 1: # ccw
-            comm = TOP_SWAP_CCW
+                if pos in [[1, 0, 2], [2, 1, 0], [0, 2, 1]]:
+                    comm = TOP_SWAP_CCW
 
     elif max_shared == 2:
         # Align top
@@ -118,68 +122,68 @@ def center_edge_three_cycle_to_seq(cycle, n):
                 pos[i] = neighbors[max_face].index(other) # determine permutation direction
                 filled[pos[i]] = 1 # determine conjugate
 
-        back_top_full = None
+        front_top_full = None
         match filled: # top, right, bottom, left
             case [1, 0, 1, 0]:
-                back_top_full = False
-                if pos in [[0, 2, -1], [-1, 0, 2], [2, -1, 0]]:
+                front_top_full = False
+                if pos in [[0, -1, 2], [-1, 2, 0], [2, 0, -1]]:
                     comm = TOP_SWAP_CCW
                 conj = conj + "u'"
                 aconj = "u" + aconj
             case [0, 1, 0, 1]:
-                back_top_full = False
-                if pos in [[1, 3, -1], [-1, 1, 3], [3, -1, 1]]:
+                front_top_full = False
+                if pos in [[1, -1, 3], [-1, 3, 1], [3, 1, -1]]:
                     comm = TOP_SWAP_CCW
             case [1, 1, 0, 0]:
-                back_top_full = True
+                front_top_full = True
                 if pos in [[0, -1, 1], [1, 0, -1], [-1, 1, 0]]:
-                    comm = TOP_SWAP_CCW
-                conj = conj + "u'"
-                aconj = "u" + aconj
-            case [0, 1, 1, 0]:
-                back_top_full = True
-                if pos in [[1, -1, 2], [2, 1, -1], [-1, 2, 1]]:
                     comm = TOP_SWAP_CCW
                 conj = conj + "uu"
                 aconj = "u'u'" + aconj
-            case [0, 0, 1, 1]:
-                back_top_full = True
-                if pos in [[2, -1, 3], [3, 2, -1], [-1, 3, 2]]:
+            case [0, 1, 1, 0]:
+                front_top_full = True
+                if pos in [[1, -1, 2], [2, 1, -1], [-1, 2, 1]]:
                     comm = TOP_SWAP_CCW
                 conj = conj + "u"
                 aconj = "u'" + aconj
             case [0, 0, 1, 1]:
-                back_top_full = True
+                front_top_full = True
+                if pos in [[2, -1, 3], [3, 2, -1], [-1, 3, 2]]:
+                    comm = TOP_SWAP_CCW
+                pass
+            case [1, 0, 0, 1]:
+                front_top_full = True
                 if pos in [[3, -1, 0], [0, 3, -1], [-1, 0, 3]]:
                     comm = TOP_SWAP_CCW
-                # already aligned
+                conj = conj + "u'"
+                aconj = "u" + aconj
         
         # align stranded cubie
-        stranded = cycle[pos.index[-1]]
+        stranded = cycle[pos.index(-1)]
         bottom_face = (max_face + 3) % 6
         if bottom_face in stranded:
             neighbors_inv_map = [0, 3, 2, 1] # Across 0/3 and 1/4, left and right are reversed.
             if max_face % 6 == 2: neighbor_inv_map = [2, 1, 0, 3]  # For 2/5, top and bottom are reversed.
             other = stranded[not stranded.index(bottom_face)]
             pos = neighbors_inv_map[neighbors[bottom_face].index(other)]
-            match pos: # Align to back top first
+            match pos: # Align to front top first
                 case 0:
-                    pass
+                    conj = conj + "dd"
+                    aconj = "d'd'" + aconj
                 case 1:
-                    conj = conj + "b"
-                    aconj = "b'" + aconj
+                    conj = conj + "d'"
+                    aconj = "d" + aconj
                 case 2:
-                    conj = conj + "bb"
-                    aconj = "b'b'" + aconj
+                    pass
                 case 3:
-                    conj = conj + "b'"
-                    aconj = "b" + aconj
-            if back_top_full:
-                conj = conj + "b'rr"
-                aconj = "r'r'b" + aconj
+                    conj = conj + "d"
+                    aconj = "d'" + aconj
+            if front_top_full:
+                conj = conj + "brr"
+                aconj = "r'r'b'" + aconj
             else:
-                conj = conj + f"r{D}r{D}"
-                aconj = f"r{D}'r{D}'" + aconj
+                conj = conj + f"r{D}"
+                aconj = f"r{D}'" + aconj
 
     elif max_shared == 1: # every face and every layer must have an edge
         # Goal: top layer left, middle layer up, bottom layer right
