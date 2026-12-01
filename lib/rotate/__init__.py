@@ -2,7 +2,7 @@ from lib.rotate.util import *
 
 def rot_cube_cw(faces, target, d):
     assert d >= 0
-    assert d < len(faces[0])/2
+    assert d <= len(faces[0])/2
     n = len(faces[0])
     match target.lower():
         case "u" | "up" | "top":
@@ -62,7 +62,7 @@ def rot_cube_cw(faces, target, d):
 
 def rot_cube_ccw(faces, target, d):
     assert d >= 0
-    assert d < len(faces[0])/2
+    assert d <= len(faces[0])/2
     n = len(faces[0])
     match target.lower():
         case "u" | "up" | "top":
@@ -126,22 +126,50 @@ def rot_cube(faces, target, d, cw=True):
     else:
         return rot_cube_ccw(faces, target, d)
 
+def rot_cube_all(faces, target, cw=True):
+    if not cw: target = target + "'"
+    a, b = "", ""
+    Da = math.ceil(len(faces[0])/2)
+    Db = math.floor(len(faces[0])/2)
+    match target.lower():
+        case "u" | "up" | "d'" | "down'":    a, b = "u", "d"
+        case "d" | "down" | "u'" | "up":     a, b = "d", "u"
+        case "l" | "left" | "r'" | "right'": a, b = "l", "r"
+        case "r" | "right" | "l'" | "left'": a, b = "r", "l"
+        case "f" | "front" | "b'" | "back'": a, b = "f", "b"
+        case "b" | "back" | "f'" | "front'": a, b = "b", "f"
+        case _: raise ValueError(f"Invalid target {target}")
+
+    seq = ""
+    for d in range(Da):
+        rot_cube_cw(faces, a, d)
+        seq += f"{a}{Da}"
+    for d in range(Db):
+        rot_cube_ccw(faces, b, d)
+        seq += f"{b}{Db}'"
+    return seq
+
 def rot_cube_seq(faces, seq):
     # use sliding window
     i = 0; j = 1
     while i < len(seq):
-        if j == len(seq) or (seq[j] != "'" and not seq[j].isdigit()):
+        if j == len(seq) or (seq[j] != "'" and seq[j] != 'a' and not seq[j].isdigit()):
             assert seq[i] in ["u", "d", "l", "r", "f", "b"]
             assert "'" not in seq[i:j-1]
-            d = 0; cw = 0
-            cw = (seq[j-1] != "'")
+            d = 0; cw = 0; a = False
+            cw = (len(seq[i:j]) == 1 or seq[j-1] != "'")
             if cw:
-                assert len(seq[i:j]) == 1 or seq[i+1:j].isdigit()
-                if len(seq[i:j]) > 1: d = int(seq[i+1:j])
+                assert len(seq[i:j]) == 1 or seq[i+1:j].isdigit() or seq[i+1:j] == "a"
+                if len(seq[i:j]) > 1: 
+                    if seq[i+1:j] == "a": a = True
+                    else: d = int(seq[i+1:j])
             else:
-                assert len(seq[i:j]) == 2 or seq[i+1:j-1].isdigit()
-                if len(seq[i:j]) > 2: d = int(seq[i+1:j-1])
-            rot_cube(faces, seq[i], d, cw)
+                assert len(seq[i:j]) == 2 or seq[i+1:j-1].isdigit() or seq[i+1:j-1] == "a"
+                if len(seq[i:j]) > 2:
+                    if seq[i+1:j-1] == "a": a = True
+                    else: d = int(seq[i+1:j-1])
+            if a: rot_cube_all(faces, seq[i], cw)
+            else: rot_cube(faces, seq[i], d, cw)
             i = j
         j += 1
     return seq
@@ -168,7 +196,7 @@ def rot_outer_seq(faces, seq):
             rot_outer(faces, seq[i], cw)
     return seq
 
-def rot_all_outer(faces, target):
+def rot_outer_all(faces, target):
     a, b = "", ""
     match target.lower():
         case "u" | "up" | "d'" | "down'":    a, b = "u", "d"
@@ -181,10 +209,10 @@ def rot_all_outer(faces, target):
     rot_outer_cw(faces, a)
     rot_outer_ccw(faces, b)
 
-def rot_all_outer_seq(faces, seq):
+def rot_outer_all_seq(faces, seq):
     for i in range(len(seq)):
         cw = (i+1 == len(seq) or seq[i+1] != "'")
         if seq[i] != "'":
-            if cw: rot_all_outer(faces, seq[i])
-            else: rot_all_outer(faces, seq[i]+"'")
+            if cw: rot_outer_all(faces, seq[i])
+            else: rot_outer_all(faces, seq[i]+"'")
     return seq
