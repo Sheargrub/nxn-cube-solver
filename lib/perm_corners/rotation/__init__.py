@@ -40,11 +40,11 @@ def generate_global_constraints():
 
 # Precondition: provided faces is position-solved over corners
 def generate_local_constraints(faces, centers):
-    faces_2x2 = map_corners_2x2(faces, centers)
+    faces_outer = map_corners_outer(faces, centers)
     constraints = []
     for (i, j, k) in R_basis:
         theta = Int(f"t{i}{j}{k}")
-        colors = get_color_tuple_from_corner(faces_2x2, i, j, k)
+        colors = get_color_tuple_from_corner(faces_outer, i, j, k)
         if colors == (i, j, k):
             constraints.append(theta == 0)
         elif colors == (k, i, j):
@@ -70,9 +70,9 @@ def solve_corner_rotations(cw, ccw, split_steps=False):
     for (i, j, k) in cw:
         faces = gen_solved_NxN(2) # Mostly for reference as we rotate the cube
         aconj = ""
-        seq += rot_2x2_seq(faces, cf_conj(i))
+        seq += rot_outer_seq(faces, cf_conj(i))
         while set((i, j, k)) != set(get_color_tuple_from_corner(faces, 4, 3, 5)):
-            seq += rot_2x2_seq(faces, "u")
+            seq += rot_outer_seq(faces, "u")
             aconj += "u'"
         seq += "rur'uruur'uu" # Commutator: three CW corner rotations over the top face, excluding front-left
         seq += aconj + cf_aconj(i)
@@ -82,9 +82,9 @@ def solve_corner_rotations(cw, ccw, split_steps=False):
     for (i, j, k) in ccw:
         faces = gen_solved_NxN(2) # Mostly for reference as we rotate the cube
         aconj = ""
-        seq += rot_2x2_seq(faces, cf_conj(i))
+        seq += rot_outer_seq(faces, cf_conj(i))
         while set((i, j, k)) != set(get_color_tuple_from_corner(faces, 0, 4, 5)):
-            seq += rot_2x2_seq(faces, "u")
+            seq += rot_outer_seq(faces, "u")
             aconj += "u'"
         seq += "l'u'lu'l'u'u'lu'u'" # Commutator: three CCW corner rotations over the top face, excluding front-right
         seq += aconj + cf_aconj(i)

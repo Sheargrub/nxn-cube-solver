@@ -32,3 +32,5 @@ neighbors = [
     [5, 0, 2, 3],
     [4, 3, 1, 0],
 ]
+
+neighbors_coord_map = lambda x, y : [(0, y), (x, -1), (-1, y), (x, 0)] # top, right, bottom, left

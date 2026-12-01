@@ -8,7 +8,7 @@ def get_constraints_edge_pclass(pclass):
     if ln != 12 and ln != 24:
         raise ValueError(len(pclass))
     cnst_edges = []
-    
+
     # Pairs only exist on |P|/12 cubies
     for c in range(6):
         for o in range(c+1, 6):

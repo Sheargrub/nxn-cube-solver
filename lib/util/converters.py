@@ -26,18 +26,9 @@ def state_matr_to_constraints(faces):
             x_dfac = 0 # dfactor
             y = mid
             y_dfac = 0 # dfactor
-            if neighbors[k][0] == i or neighbors[k][0] == j: # top
-                x = 0
-                x_dfac = 1
-            elif neighbors[k][1] == i or neighbors[k][1] == j: # right
-                y = -1
-                y_dfac = -1
-            elif neighbors[k][2] == i or neighbors[k][2] == j: # bottom
-                x = -1
-                x_dfac = -1
-            elif neighbors[k][3] == i or neighbors[k][3] == j: # left
-                y = 0
-                y_dfac = 1
+            neighbor_idx = neighbors[k].index(i)
+            x, y = neighbors_coord_map(mid, mid)[neighbor_idx]
+            x_dfac, y_dfac = [int(2*x+1) for x in neighbors_coord_map(-0.5, -0.5)[neighbor_idx]] # {-1, -0.5, 0} -> {-1, 0, 1}
             c = faces[k][x][y]
             alias = edge_mono_alias(c, k, i)
             constraints.append(Bool(alias))
@@ -108,11 +99,11 @@ def get_centers_from_model(m):
                 centers.append(c)
     return centers
 
-# map corners onto faces_2x2 with convenient color bindings
-def map_corners_2x2(faces, centers):
-    faces_2x2 = [[[0, 0], [0, 0]].copy() for _ in range(6)]
+# map corners onto faces_outer with convenient color bindings
+def map_corners_outer(faces, centers):
+    faces_outer = [[[0, 0], [0, 0]].copy() for _ in range(6)]
     for k in range(6):
         for i in [0, -1]:
             for j in [0, -1]:
-                faces_2x2[k][i][j] = centers[faces[k][i][j]]
-    return faces_2x2
+                faces_outer[k][i][j] = centers[faces[k][i][j]]
+    return faces_outer

@@ -1,116 +1,174 @@
 from lib.rotate.util import *
 
-def rot_2x2_cw(faces, target):
+def rot_cube_cw(faces, target, d):
+    assert d >= 0
+    assert d < len(faces[0])/2
+    n = len(faces[0])
     match target.lower():
         case "u" | "up" | "top":
-            rot_cw(faces[5])
-            temp = faces[0][0]
-            faces[0][0] = faces[1][0]
-            faces[1][0] = faces[3][0]
-            faces[3][0] = faces[4][0]
-            faces[4][0] = temp
+            if d == 0: rot_cw(faces[5])
+            temp = faces[0][d]
+            faces[0][d] = faces[1][d]
+            faces[1][d] = faces[3][d]
+            faces[3][d] = faces[4][d]
+            faces[4][d] = temp
             return "u"
         case "d" | "down" | "bottom":
-            rot_cw(faces[2])
-            temp = faces[0][1]
-            faces[0][1] = faces[4][1]
-            faces[4][1] = faces[3][1]
-            faces[3][1] = faces[1][1]
-            faces[1][1] = temp
+            if d == 0: rot_cw(faces[2])
+            temp = faces[0][-1-d]
+            faces[0][-1-d] = faces[4][-1-d]
+            faces[4][-1-d] = faces[3][-1-d]
+            faces[3][-1-d] = faces[1][-1-d]
+            faces[1][-1-d] = temp
             return "d"
         case "l" | "left":
-            rot_cw(faces[0])
-            fs = [1, 5, 4, 2]
-            helper_rot_2x2_lr(faces, fs, 0)
+            if d == 0: rot_cw(faces[0])
+            for i in range(n):
+                temp = faces[1][i][d]
+                faces[1][i][d] = faces[5][i][d]
+                faces[5][i][d] = faces[4][-1-i][-1-d]
+                faces[4][-1-i][-1-d] = faces[2][i][d]
+                faces[2][i][d] = temp
             return "l"
         case "r" | "right":
-            rot_cw(faces[3],)
-            fs = [1, 2, 4, 5]
-            helper_rot_2x2_lr(faces, fs, 1)
+            if d == 0: rot_cw(faces[3])
+            for i in range(n):
+                temp = faces[1][i][-1-d]
+                faces[1][i][-1-d] = faces[2][i][-1-d]
+                faces[2][i][-1-d] = faces[4][-1-i][d]
+                faces[4][-1-i][d] = faces[5][i][-1-d]
+                faces[5][i][-1-d] = temp
             return "r"
         case "f" | "front":
-            rot_cw(faces[1])
-            for i in range(2):
-                temp = faces[0][1-i][1]
-                faces[0][1-i][1] = faces[2][0][1-i]
-                faces[2][0][1-i] = faces[3][i][0]
-                faces[3][i][0] = faces[5][1][i]
-                faces[5][1][i] = temp
+            if d == 0: rot_cw(faces[1])
+            for i in range(n):
+                temp = faces[0][-1-i][-1-d]
+                faces[0][-1-i][-1-d] = faces[2][d][-1-i]
+                faces[2][d][-1-i] = faces[3][i][d]
+                faces[3][i][d] = faces[5][-1-d][i]
+                faces[5][-1-d][i] = temp
             return "f"
         case "b" | "back":
-            rot_cw(faces[4])
-            for i in range(2):
-                temp = faces[0][1-i][0]
-                faces[0][1-i][0] = faces[5][0][i]
-                faces[5][0][i] = faces[3][i][1]
-                faces[3][i][1] = faces[2][1][1-i]
-                faces[2][1][1-i] = temp
+            if d == 0: rot_cw(faces[4])
+            for i in range(n):
+                temp = faces[0][-1-i][d]
+                faces[0][-1-i][d] = faces[5][d][i]
+                faces[5][d][i] = faces[3][i][-1-d]
+                faces[3][i][-1-d] = faces[2][-1-d][-1-i]
+                faces[2][-1-d][-1-i] = temp
             return "b"
         case _:
             raise ValueError(f"Invalid target {target}")
 
-def rot_2x2_ccw(faces, target):
+def rot_cube_ccw(faces, target, d):
+    assert d >= 0
+    assert d < len(faces[0])/2
+    n = len(faces[0])
     match target.lower():
         case "u" | "up" | "top":
-            rot_ccw(faces[5])
-            temp = faces[0][0]
-            faces[0][0] = faces[4][0]
-            faces[4][0] = faces[3][0]
-            faces[3][0] = faces[1][0]
-            faces[1][0] = temp
+            if d == 0: rot_ccw(faces[5])
+            temp = faces[0][d]
+            faces[0][d] = faces[4][d]
+            faces[4][d] = faces[3][d]
+            faces[3][d] = faces[1][d]
+            faces[1][d] = temp
             return "u'"
         case "d" | "down" | "bottom":
-            rot_ccw(faces[2])
-            temp = faces[0][1]
-            faces[0][1] = faces[1][1]
-            faces[1][1] = faces[3][1]
-            faces[3][1] = faces[4][1]
-            faces[4][1] = temp
+            if d == 0: rot_ccw(faces[2])
+            temp = faces[0][-1-d]
+            faces[0][-1-d] = faces[1][-1-d]
+            faces[1][-1-d] = faces[3][-1-d]
+            faces[3][-1-d] = faces[4][-1-d]
+            faces[4][-1-d] = temp
             return "d'"
         case "l" | "left":
-            rot_ccw(faces[0])
-            fs = [1, 2, 4, 5]
-            helper_rot_2x2_lr(faces, fs, 0)
+            if d == 0: rot_ccw(faces[0])
+            for i in range(n):
+                temp = faces[1][i][d]
+                faces[1][i][d] = faces[2][i][d]
+                faces[2][i][d] = faces[4][-1-i][-1-d]
+                faces[4][-1-i][-1-d] = faces[5][i][d]
+                faces[5][i][d] = temp
             return "l'"
         case "r" | "right":
-            rot_ccw(faces[3])
-            fs = [1, 5, 4, 2]
-            helper_rot_2x2_lr(faces, fs, 1)
+            if d == 0: rot_ccw(faces[3])
+            for i in range(n):
+                temp = faces[1][i][-1-d]
+                faces[1][i][-1-d] = faces[5][i][-1-d]
+                faces[5][i][-1-d] = faces[4][-1-i][d]
+                faces[4][-1-i][d] = faces[2][i][-1-d]
+                faces[2][i][-1-d] = temp
+            return "r'"
         case "f" | "front":
-            rot_ccw(faces[1])
-            for i in range(2):
-                temp = faces[0][1-i][1]
-                faces[0][1-i][1] = faces[5][1][i]
-                faces[5][1][i] = faces[3][i][0]
-                faces[3][i][0] = faces[2][0][1-i]
-                faces[2][0][1-i] = temp
+            if d == 0: rot_ccw(faces[1])
+            for i in range(n):
+                temp = faces[0][-1-i][-1-d]
+                faces[0][-1-i][-1-d] = faces[5][-1-d][i]
+                faces[5][-1-d][i] = faces[3][i][d]
+                faces[3][i][d] = faces[2][d][-1-i]
+                faces[2][d][-1-i] = temp
             return "f'"
         case "b" | "back":
-            rot_ccw(faces[4])
-            for i in range(2):
-                temp = faces[0][1-i][0]
-                faces[0][1-i][0] = faces[2][1][1-i]
-                faces[2][1][1-i] = faces[3][i][1]
-                faces[3][i][1] = faces[5][0][i]
-                faces[5][0][i] = temp
+            if d == 0: rot_ccw(faces[4])
+            for i in range(n):
+                temp = faces[0][-1-i][d]
+                faces[0][-1-i][d] = faces[2][-1-d][-1-i]
+                faces[2][-1-d][-1-i] = faces[3][i][-1-d]
+                faces[3][i][-1-d] = faces[5][d][i]
+                faces[5][d][i] = temp
             return "b'"
         case _:
             raise ValueError(f"Invalid target {target}")
 
-def rot_2x2(faces, target, cw=True):
+def rot_cube(faces, target, d, cw=True):
     if cw:
-        return rot_2x2_cw(faces, target)
+        return rot_cube_cw(faces, target, d)
     else:
-        return rot_2x2_ccw(faces, target)
+        return rot_cube_ccw(faces, target, d)
 
-def rot_2x2_seq(faces, seq):
+def rot_cube_seq(faces, seq):
+    # use sliding window
+    i = 0; j = 1
+    while i < len(seq):
+        if j == len(seq) or (seq[j] != "'" and not seq[j].isdigit()):
+            assert seq[i] in ["u", "d", "l", "r", "f", "b"]
+            assert "'" not in seq[i:j-1]
+            d = 0; cw = 0
+            cw = (seq[j-1] != "'")
+            if cw:
+                assert len(seq[i:j]) == 1 or seq[i+1:j].isdigit()
+                if len(seq[i:j]) > 1: d = int(seq[i+1:j])
+            else:
+                assert len(seq[i:j]) == 2 or seq[i+1:j-1].isdigit()
+                if len(seq[i:j]) > 2: d = int(seq[i+1:j-1])
+            rot_cube(faces, seq[i], d, cw)
+            i = j
+        j += 1
+    return seq
+
+# The outer (formerly 2x2) series are legacy interfaces.
+# They will work fine on larger cubes,
+# but should really only be used for corner solutions.
+def rot_outer_cw(faces, target):
+    return rot_cube_cw(faces, target, 0)
+
+def rot_outer_ccw(faces, target):
+    return rot_cube_ccw(faces, target, 0)
+
+def rot_outer(faces, target, cw=True):
+    if cw:
+        return rot_outer_cw(faces, target)
+    else:
+        return rot_outer_ccw(faces, target)
+
+def rot_outer_seq(faces, seq):
     for i in range(len(seq)):
         cw = (i+1 == len(seq) or seq[i+1] != "'")
         if seq[i] != "'":
-            rot_2x2(faces, seq[i], cw)
+            rot_outer(faces, seq[i], cw)
     return seq
 
-def rot_cube_2x2(faces, target):
+def rot_all_outer(faces, target):
     a, b = "", ""
     match target.lower():
         case "u" | "up" | "d'" | "down'":    a, b = "u", "d"
@@ -120,13 +178,13 @@ def rot_cube_2x2(faces, target):
         case "f" | "front" | "b'" | "back'": a, b = "f", "b"
         case "b" | "back" | "f'" | "front'": a, b = "b", "f"
         case _: raise ValueError(f"Invalid target {target}")
-    rot_2x2_cw(faces, a)
-    rot_2x2_ccw(faces, b)
+    rot_outer_cw(faces, a)
+    rot_outer_ccw(faces, b)
 
-def rot_cube_2x2_seq(faces, seq):
+def rot_all_outer_seq(faces, seq):
     for i in range(len(seq)):
         cw = (i+1 == len(seq) or seq[i+1] != "'")
         if seq[i] != "'":
-            if cw: rot_cube_2x2(faces, seq[i])
-            else: rot_cube_2x2(faces, seq[i]+"'")
+            if cw: rot_all_outer(faces, seq[i])
+            else: rot_all_outer(faces, seq[i]+"'")
     return seq
