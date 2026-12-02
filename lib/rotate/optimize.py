@@ -1,5 +1,13 @@
 # Simple check for obvious redundant patterns
-def optimize_sequence(seq):    
+def optimize_sequence(seq):
+    # Normalize full-cube rotations
+    seq = seq.replace("ba'", "fa")
+    seq = seq.replace("ba", "fa'")
+    seq = seq.replace("da'", "ua")
+    seq = seq.replace("da", "ua'")
+    seq = seq.replace("la'", "ra")
+    seq = seq.replace("la", "ra'")
+
     # Vectorize
     i, j = (0, 1)
     seq_in = []

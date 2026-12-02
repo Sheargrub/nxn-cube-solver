@@ -1,8 +1,8 @@
 from lib.rotate.util import *
 
 def rot_cube_cw(faces, target, d):
-    assert d >= 0
-    assert d <= len(faces[0])/2
+    assert d >= 0, f"Got negative d={d}"
+    assert d <= len(faces[0])/2, f"Got d={d}, which is too large for size{len[faces[0]]}"
     n = len(faces[0])
     match target.lower():
         case "u" | "up" | "top":
@@ -61,8 +61,8 @@ def rot_cube_cw(faces, target, d):
             raise ValueError(f"Invalid target {target}")
 
 def rot_cube_ccw(faces, target, d):
-    assert d >= 0
-    assert d <= len(faces[0])/2
+    assert d >= 0, f"Got negative d={d}"
+    assert d <= len(faces[0])/2, f"Got d={d}, which is too large for size{len[faces[0]]}"
     n = len(faces[0])
     match target.lower():
         case "u" | "up" | "top":
@@ -154,8 +154,8 @@ def rot_cube_seq(faces, seq):
     i = 0; j = 1
     while i < len(seq):
         if j == len(seq) or (seq[j] != "'" and seq[j] != 'a' and not seq[j].isdigit()):
-            assert seq[i] in ["u", "d", "l", "r", "f", "b"]
-            assert "'" not in seq[i:j-1]
+            assert seq[i] in ["u", "d", "l", "r", "f", "b"], f"Got unexpected rotation directive: {seq[i]}"
+            assert "'" not in seq[i:j-1], f"Got non-trailing inverse sign in: {seq[i:j]}"
             d = 0; cw = 0; a = False
             cw = (len(seq[i:j]) == 1 or seq[j-1] != "'")
             if cw:

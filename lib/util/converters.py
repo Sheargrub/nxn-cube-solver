@@ -91,6 +91,12 @@ def print_faces(faces):
 
 # ----------------------------------------------------
 
+def infer_centers(faces):
+    if len(faces[0]) % 2 != 1:
+        raise ValueError(f"Cannot infer centers on cube with even face width {len(faces[0])}")
+    D = math.floor(len(faces[0])/2)
+    return [faces[f][D][D] for f in range(6)]
+
 def get_centers_from_model(m):
     centers = []
     for k in range(6):

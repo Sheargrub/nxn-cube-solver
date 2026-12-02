@@ -55,7 +55,7 @@ def generate_local_constraints(faces, centers):
             raise ValueError(f"Unexpected color value {colors} at {(i, j, k)}")
     return constraints
 
-def extract_corner_commutators(model):
+def extract_targets(model):
     cw = []
     ccw = []
     for (i, j, k) in R:
@@ -64,7 +64,7 @@ def extract_corner_commutators(model):
         if rot == 2: ccw.append((i, j, k))
     return (cw, ccw)
 
-def solve_corner_rotations(cw, ccw, split_steps=False):
+def solve_rotations(cw, ccw, fine=False):
     steps = []
     seq = ""
     for (i, j, k) in cw:
@@ -76,7 +76,7 @@ def solve_corner_rotations(cw, ccw, split_steps=False):
             aconj += "u'"
         seq += "rur'uruur'uu" # Commutator: three CW corner rotations over the top face, excluding front-left
         seq += aconj + cf_aconj(i)
-        if split_steps:
+        if fine:
             steps.append(seq)
             seq = ""
     for (i, j, k) in ccw:
@@ -88,8 +88,8 @@ def solve_corner_rotations(cw, ccw, split_steps=False):
             aconj += "u'"
         seq += "l'u'lu'l'u'u'lu'u'" # Commutator: three CCW corner rotations over the top face, excluding front-right
         seq += aconj + cf_aconj(i)
-        if split_steps:
+        if fine:
             steps.append(seq)
             seq = ""
-    if split_steps: return steps
+    if fine: return steps
     return seq

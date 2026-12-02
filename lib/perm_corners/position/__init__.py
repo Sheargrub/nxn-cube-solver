@@ -3,8 +3,8 @@ from lib.perm_corners.util import *
 from lib.rotate import *
 from lib.util.converters import print_faces, map_corners_outer
 
-# Precondition: faces must have passed physical constraints
-def solve_corner_positions(faces, centers, noisy=False):
+# Precondition: faces must have passed piecewise constraints
+def solve_corner_positions(faces, centers, fine=False, noisy=False):
     bot_seq = ""
     top_seq = ""
     faces_outer = map_corners_outer(faces, centers)
@@ -31,11 +31,12 @@ def solve_corner_positions(faces, centers, noisy=False):
 
     # Finish bottom layer if needed
     final_bottom = (0, 2, 4)
-    if set(final_bottom) != get_color_set_from_corner(faces_outer, 1, 3, 2):
+    if set(final_bottom) != get_color_set_from_corner(faces_outer, 0, 1, 2):
         while set(final_bottom) != get_color_set_from_corner(faces_outer, 0, 4, 5):
             bot_seq += rot_outer_cw(faces_outer, 'u')
-        bot_seq += rot_outer_seq(faces_outer, "r'urr")
-    bot_seq += rot_outer_seq(faces_outer, 'dd')
+        bot_seq += rot_outer_seq(faces_outer, "ruur'")
+    while set(final_bottom) != get_color_set_from_corner(faces_outer, 0, 2, 4):
+        bot_seq += rot_outer_ccw(faces_outer, 'd')
 
     # Top layer
     SWAP_TOP_FRONT = "l'u'lfuf'l'uluu"
@@ -57,4 +58,5 @@ def solve_corner_positions(faces, centers, noisy=False):
         print("Position-solved corners:")
         print_faces(faces_outer)
 
+    if fine: return [bot_seq, top_seq]
     return bot_seq + top_seq
