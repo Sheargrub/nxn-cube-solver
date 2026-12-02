@@ -1,8 +1,6 @@
 # NxN Puzzle Cube Solver
 
-50-hour self-inflicted term project from hell. Look upon my folly and weep. (joke)
-
-Generalized solution engine for 2x2 and 3x3 puzzle cubes. Support for arbitrary sizes will be added once I somehow gaslight myself into working on this again.
+Generalized solution engine for 2x2 and 3x3 puzzle cubes. Support for arbitrary sizes planned.
 
 ## Primary use cases
 
@@ -10,7 +8,7 @@ Generalized solution engine for 2x2 and 3x3 puzzle cubes. Support for arbitrary 
 - **Large cubes**: Once arbitrary size support is added, this will be a decent option for cleaning up larger cubes.
 
 ## Use cases to avoid
-- **Fast or casual solves:** The emphasis on solution transparency means that this solver is going to take the long way around in pretty much all cases. In particular, it will often be overly cautious in preserving the positions of unsolved pieces.
+- **Fast or casual solves:** The emphasis on solution transparency means that this solver will generally take the long way around. In particular, it will often be overly cautious in preserving the positions of unsolved pieces.
 
 ## How to use
 
