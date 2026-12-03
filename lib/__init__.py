@@ -1,8 +1,8 @@
 from lib import solve, rotate
 from lib.util import converters, generators
 
-def generate_solution(faces, fineness=0, noisy=False):
-    return solve.generate_solution(faces, fineness, noisy)
+def generate_solution(faces, fineness=0, noisy=False, unsafe_skip_pw=False):
+    return solve.generate_solution(faces, fineness, noisy, unsafe_skip_pw)
 
 def rotate_cube(faces, seq):
     return rotate.rot_cube_seq(faces, seq)

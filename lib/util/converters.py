@@ -105,11 +105,11 @@ def get_centers_from_model(m):
                 centers.append(c)
     return centers
 
-# map corners onto faces_outer with convenient color bindings
+# map corners onto faces_2x2 with convenient color bindings
 def map_corners_outer(faces, centers):
-    faces_outer = [[[0, 0], [0, 0]].copy() for _ in range(6)]
+    faces_2x2 = [[[0, 0], [0, 0]].copy() for _ in range(6)]
     for k in range(6):
         for i in [0, -1]:
             for j in [0, -1]:
-                faces_outer[k][i][j] = centers[faces[k][i][j]]
-    return faces_outer
+                faces_2x2[k][i][j] = centers[faces[k][i][j]]
+    return faces_2x2

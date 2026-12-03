@@ -13,17 +13,21 @@ import lib.perm_edges.rotation as e_rotate
 # fineness=2 -> splits high-level steps into lists of subsequences
 # fineness=1 -> outputs full sequences for each high-level step
 # fineness=0 -> outputs a single sequence for the whole cube
-def generate_solution(faces, fineness=0, noisy=False):
+# unsafe_skip_pw=True -> Skips piecewise constraint checks, saving lots of time. 
+#   L> WARNING: ONLY USE THIS ON KNOWN VALID CUBES!
+#   L> Only works on cubes with odd widths.
+def generate_solution(faces, fineness=0, noisy=False, unsafe_skip_pw=False):
     assert len(faces) == 6, f"Expected 6 faces, got {len(faces)}"
     assert fineness in [0, 1, 2, True, False], f"Fineness should be set to 0, 1, or 2"
     n = len(faces[0])
+    assert n % 2 == 1 or not unsafe_skip_pw, f"unsafe_skip_pw=True invalid: Cannot infer centers over a cube with even n={n}"
     for f in range(6):
         assert len(faces[f]) == n, f"Inconsistent face heights: {n} on 0; {len(faces[f])} on {f}"
         for i in range(n):
             assert len(faces[f][i]) == n, f"Face {f} has height {n}, but its row {i} has length {len(faces[f][i])}"
     faces = deepcopy(faces)
-    steps = []
-    seq = ""
+    steps = []; seq = ""
+    S = None; centers = None
 
     def update_by_fineness(new_seq, ext_steps, ext_seq):
         if fineness: ext_steps.append(new_seq)
@@ -38,25 +42,34 @@ def generate_solution(faces, fineness=0, noisy=False):
         raise RuntimeError((error, "A partial solution was able to be recovered:", ext_seq))
 
     try:
-        # Piecewise constraints: check corner alignment first for informative output
-        pw_errors = [
-            "Ensure that every cubie has at most one of each color among its facelets."
-            "Ensure that your corners are aligned in a way that allows for a solution."
-            "Ensure that all edge permutation classes have an even proportion of cubie colorings."
-            "Ensure that all face permutation classes have an even proportion of facelet colorings."
-        ]
-        if noisy: print("Solving piecewise constraints...")
-        S = Solver()
-        S.add(state_matr_to_constraints(faces))
-        for i in range(4):
-            map = [0, 0, 0, 0]; map[i] = 1
-            S.add(get_piecewise_constraints(n, map))
-            if not S.check():
-                raise RuntimeError("Piecewise constraint violation. " + pw_errors[i])
+        if not unsafe_skip_pw:
+            # Piecewise constraints: add constraints iteratively for informative output
+            pw_steps = ["color uniqueness", "corner constraints", "edge constraints", "face constraints"]
+            pw_errors = [
+                "Ensure that every cubie has at most one of each color among its facelets."
+                "Ensure that your corners are aligned in a way that allows for a solution."
+                "Ensure that all edge permutation classes have an even proportion of cubie colorings."
+                "Ensure that all face permutation classes have an even proportion of facelet colorings."
+            ]
+            if noisy: print("Solving piecewise constraints...")
+            S = Solver()
+            S.add(state_matr_to_constraints(faces))
+            for i in range(4):
+                print(f"> Solving for {pw_steps[i]}...")
+                map = [0, 0, 0, 0]; map[i] = 1
+                S.add(get_piecewise_constraints(n, map))
+                if not S.check():
+                    raise RuntimeError(f"Piecewise constraint violation. {pw_errors[i]}")
+            centers = get_centers_from_model(S.model())
+        else:
+            centers = infer_centers(faces)
+            if noisy:
+                print("Skipping piecewise constraints.")
+                print("> WARNING: This is only reasonable if your cube coloring was generated via a shuffle!")
         
         # Solve for corner positions
         if noisy: print("Solving corner positions...")
-        centers = get_centers_from_model(S.model())
+        
         corner_pos_seq = solve_corner_positions(faces, centers, fine=(fineness==2))
         (steps, seq) = update_by_fineness(corner_pos_seq, steps, seq)
 

@@ -13,7 +13,7 @@ else:
     centers = [0, 1, 2, 3, 4, 5]
 
 # Ensure that cycles are being generated correctly
-rot_outer_seq(faces, "ruldlu'")
+rot_cube_seq(faces, "ruldlu'")
 print_faces(faces)
 cec = find_center_edge_cycles(faces, centers)
 

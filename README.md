@@ -12,6 +12,8 @@ Generalized solution engine for 2x2 and 3x3 puzzle cubes. Support for arbitrary 
 
 ## How to use
 
+See `sample.ipynb` for sample usage.
+
 The library root exposes the following interfaces:
 
 - `generate_solution(faces, fineness=0, noisy=False)`: Generates a solution for the given set of `faces`, a list of six NxN list-based matrices. `fineness` can be set as high as 2 and will increase the level of nesting used to delineate sequence steps. If `noisy` is set, the function will print to the console each time it begins a new step.

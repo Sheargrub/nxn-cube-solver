@@ -177,7 +177,9 @@ def center_edge_three_cycle_to_seq(cycle, n):
         stranded = cycle[pos.index(-1)]
         bottom_face = 2 # now guaranteed to be opposite of 5
         if bottom_face not in stranded:
+            i = 0
             while stranded[0] != 0 or stranded[1] != 4:
+                assert i < 4, "alignment of stranded cubie failed failed"; i += 1
                 stranded = rot_edge(stranded, 'u')
                 conj = conj + f"u{D}"
                 aconj = f"u{D}'" + aconj
@@ -210,7 +212,9 @@ def center_edge_three_cycle_to_seq(cycle, n):
 
     elif max_shared == 1: # every face and every layer must have an edge
         # Goal: top layer left, middle layer front, bottom layer right
+        i = 0
         while max_face not in cycle[0]:
+            assert i < 4, "structurally unreachable"; i += 1
             cycle = (cycle[2], cycle[0], cycle[1])
         middle = 2; bottom = 1
         if (max_face + 3) % 6 in cycle[2]:

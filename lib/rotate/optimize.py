@@ -12,7 +12,7 @@ def optimize_sequence(seq):
     i, j = (0, 1)
     seq_in = []
     while i < len(seq):
-        if j == len(seq) or (not seq[j].isdigit() and seq[j] != "'"):
+        if j == len(seq) or (not seq[j].isdigit() and seq[j] != "'" and seq[j] != "a"):
             seq_in.append(seq[i:j])
             i = j
         j += 1
